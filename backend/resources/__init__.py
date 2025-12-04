@@ -1,0 +1,3 @@
+"""
+Resources app for SurvivorShield.
+"""

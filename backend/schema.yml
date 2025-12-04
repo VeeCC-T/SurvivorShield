@@ -1,0 +1,1504 @@
+openapi: 3.0.3
+info:
+  title: SurvivorShield API
+  version: 1.0.0
+  description: Secure REST API backend for survivor support application
+paths:
+  /api/ai/chat/:
+    post:
+      operationId: api_ai_chat_create
+      description: Send a message to the AI assistant and receive a trauma-informed
+        response. Supports both anonymous and authenticated users. Rate limited to
+        10 requests per minute per user.
+      tags:
+      - AI Chat
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChatMessage'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ChatMessage'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ChatMessage'
+        required: true
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatResponse'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                description: Invalid request
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                description: Rate limit exceeded
+          description: ''
+  /api/auth/login/:
+    post:
+      operationId: api_auth_login_create
+      description: Authenticate with email and password. Returns JWT tokens on success.
+      summary: User login
+      tags:
+      - Authentication
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Login'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Login'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Login'
+        required: true
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  email:
+                    type: string
+                    format: email
+                  access:
+                    type: string
+                    description: JWT access token
+                  refresh:
+                    type: string
+                    description: JWT refresh token
+          description: Login successful with JWT tokens
+        '400':
+          description: Invalid credentials
+  /api/auth/signup/:
+    post:
+      operationId: api_auth_signup_create
+      description: Register a new user account with email and password. Returns JWT
+        tokens on success.
+      summary: User signup
+      tags:
+      - Authentication
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Signup'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Signup'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Signup'
+        required: true
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  email:
+                    type: string
+                    format: email
+                  access:
+                    type: string
+                    description: JWT access token
+                  refresh:
+                    type: string
+                    description: JWT refresh token
+          description: User created successfully with JWT tokens
+        '400':
+          description: Validation errors
+  /api/auth/token/refresh/:
+    post:
+      operationId: api_auth_token_refresh_create
+      description: |-
+        Takes a refresh type JSON web token and returns an access type JSON web
+        token if the refresh token is valid.
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenRefresh'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenRefresh'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenRefresh'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenRefresh'
+          description: ''
+  /api/diary/:
+    get:
+      operationId: api_diary_list
+      description: Retrieve all diary entries belonging to the authenticated user,
+        ordered by creation date (newest first).
+      summary: List user's diary entries
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - Diary
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedDiaryEntryList'
+          description: ''
+    post:
+      operationId: api_diary_create
+      description: Store an encrypted diary entry. The ciphertext should be encrypted
+        client-side before transmission. The server stores the ciphertext without
+        decryption.
+      summary: Create a new diary entry
+      tags:
+      - Diary
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DiaryEntry'
+            examples:
+              CreateDiaryEntry:
+                value:
+                  ciphertext: base64_encoded_encrypted_content_here
+                  metadata:
+                    mood: calm
+                    tags:
+                    - reflection
+                    - progress
+                summary: Create Diary Entry
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DiaryEntry'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DiaryEntry'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DiaryEntry'
+          description: ''
+  /api/diary/{id}/:
+    get:
+      operationId: api_diary_retrieve
+      description: Get details of a specific diary entry. Users can only access their
+        own entries.
+      summary: Retrieve a specific diary entry
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - Diary
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DiaryEntry'
+          description: ''
+    put:
+      operationId: api_diary_update
+      description: |-
+        ViewSet for managing diary entries.
+
+        Provides CRUD operations for diary entries with the following endpoints:
+        - POST /api/diary/ - Create a new diary entry
+        - GET /api/diary/ - List user's own diary entries
+        - GET /api/diary/{id}/ - Retrieve a specific diary entry
+        - DELETE /api/diary/{id}/ - Delete a diary entry
+
+        All endpoints require authentication. Users can only access their own entries.
+
+        Authentication: Required (JWT Bearer token)
+
+        The diary entries store encrypted ciphertext. The server never has access
+        to the plaintext content - encryption/decryption happens client-side.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DiaryEntry'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DiaryEntry'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DiaryEntry'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DiaryEntry'
+          description: ''
+    patch:
+      operationId: api_diary_partial_update
+      description: |-
+        ViewSet for managing diary entries.
+
+        Provides CRUD operations for diary entries with the following endpoints:
+        - POST /api/diary/ - Create a new diary entry
+        - GET /api/diary/ - List user's own diary entries
+        - GET /api/diary/{id}/ - Retrieve a specific diary entry
+        - DELETE /api/diary/{id}/ - Delete a diary entry
+
+        All endpoints require authentication. Users can only access their own entries.
+
+        Authentication: Required (JWT Bearer token)
+
+        The diary entries store encrypted ciphertext. The server never has access
+        to the plaintext content - encryption/decryption happens client-side.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedDiaryEntry'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedDiaryEntry'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedDiaryEntry'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DiaryEntry'
+          description: ''
+    delete:
+      operationId: api_diary_destroy
+      description: Permanently delete a diary entry. Users can only delete their own
+        entries.
+      summary: Delete a diary entry
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - Diary
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/reports/:
+    get:
+      operationId: api_reports_list
+      description: Retrieve a list of all reports. Admin only.
+      summary: List all reports
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedReportList'
+          description: ''
+    post:
+      operationId: api_reports_create
+      description: Submit a new incident report. Can be submitted anonymously or by
+        authenticated users.
+      summary: Create a new report
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Report'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Report'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Report'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Report'
+          description: ''
+  /api/reports/{id}/:
+    get:
+      operationId: api_reports_retrieve
+      description: Get details of a specific report by ID. Admin only.
+      summary: Retrieve a specific report
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+          description: Unique identifier for the report
+        required: true
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Report'
+          description: ''
+    put:
+      operationId: api_reports_update
+      description: Update is not allowed for reports.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+          description: Unique identifier for the report
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Report'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Report'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Report'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Report'
+          description: ''
+    patch:
+      operationId: api_reports_partial_update
+      description: Partial update is not allowed for reports.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+          description: Unique identifier for the report
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedReport'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedReport'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedReport'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Report'
+          description: ''
+    delete:
+      operationId: api_reports_destroy
+      description: Delete is not allowed for reports.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+          description: Unique identifier for the report
+        required: true
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/resources/:
+    get:
+      operationId: api_resources_list
+      description: Retrieve a list of resources with optional geo-filtering and category
+        filtering.
+      summary: List resources
+      parameters:
+      - in: query
+        name: category
+        schema:
+          type: string
+        description: Filter by category
+      - in: query
+        name: lat
+        schema:
+          type: number
+          format: float
+        description: Latitude for geo-filtering
+      - in: query
+        name: lng
+        schema:
+          type: number
+          format: float
+        description: Longitude for geo-filtering
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - in: query
+        name: radius
+        schema:
+          type: number
+          format: float
+        description: 'Radius in kilometers (default: 50)'
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedResourceList'
+          description: ''
+    post:
+      operationId: api_resources_create
+      description: Create a new resource. Admin only.
+      summary: Create a new resource
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Resource'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Resource'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Resource'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Resource'
+          description: ''
+  /api/resources/{id}/:
+    get:
+      operationId: api_resources_retrieve
+      description: Get details of a specific resource by ID.
+      summary: Retrieve a specific resource
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+          description: Unique identifier for the resource
+        required: true
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Resource'
+          description: ''
+    put:
+      operationId: api_resources_update
+      description: Update a resource. Admin only.
+      summary: Update a resource
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+          description: Unique identifier for the resource
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Resource'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Resource'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Resource'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Resource'
+          description: ''
+    patch:
+      operationId: api_resources_partial_update
+      description: Partially update a resource. Admin only.
+      summary: Partially update a resource
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+          description: Unique identifier for the resource
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedResource'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedResource'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedResource'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Resource'
+          description: ''
+    delete:
+      operationId: api_resources_destroy
+      description: Delete a resource. Admin only.
+      summary: Delete a resource
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+          description: Unique identifier for the resource
+        required: true
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/safetyplan/:
+    get:
+      operationId: api_safetyplan_list
+      description: Retrieve all safety plans belonging to the authenticated user.
+      summary: List user's safety plans
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - Safety Plan
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedSafetyPlanList'
+          description: ''
+    post:
+      operationId: api_safetyplan_create
+      description: Create a personalized safety plan with emergency contacts, safe
+        places, warning signs, coping strategies, and reasons to live.
+      summary: Create a new safety plan
+      tags:
+      - Safety Plan
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SafetyPlan'
+            examples:
+              CreateSafetyPlan:
+                value:
+                  json_content:
+                    emergency_contacts:
+                    - name: Jane Doe
+                      phone: +1-555-0123
+                      relationship: Friend
+                    safe_places:
+                    - Local library
+                    - Community center
+                    warning_signs:
+                    - Feeling isolated
+                    - Increased anxiety
+                    coping_strategies:
+                    - Deep breathing
+                    - Call a friend
+                    - Go for a walk
+                    reasons_to_live:
+                    - My family
+                    - My goals
+                    - My pets
+                summary: Create Safety Plan
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SafetyPlan'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SafetyPlan'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SafetyPlan'
+          description: ''
+  /api/safetyplan/{id}/:
+    get:
+      operationId: api_safetyplan_retrieve
+      description: Get details of a specific safety plan. Users can only access their
+        own plans.
+      summary: Retrieve a specific safety plan
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - Safety Plan
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SafetyPlan'
+          description: ''
+    put:
+      operationId: api_safetyplan_update
+      description: Update an existing safety plan. Users can only update their own
+        plans.
+      summary: Update a safety plan
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - Safety Plan
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SafetyPlan'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SafetyPlan'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SafetyPlan'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SafetyPlan'
+          description: ''
+    patch:
+      operationId: api_safetyplan_partial_update
+      description: Partially update a safety plan. Users can only update their own
+        plans.
+      summary: Partially update a safety plan
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - Safety Plan
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedSafetyPlan'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedSafetyPlan'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedSafetyPlan'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SafetyPlan'
+          description: ''
+    delete:
+      operationId: api_safetyplan_destroy
+      description: Permanently delete a safety plan. Users can only delete their own
+        plans.
+      summary: Delete a safety plan
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - Safety Plan
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/sos/:
+    post:
+      operationId: api_sos_create
+      description: Trigger an SOS alert. Accepts contact preferences and location
+        data. In development mode, alerts are simulated and logged without contacting
+        actual emergency services.
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SOS'
+            examples:
+              SOSAlertRequest:
+                value:
+                  contact_preferences:
+                    call_emergency: true
+                    notify_contacts:
+                    - contact_id_1
+                    - contact_id_2
+                    share_location: true
+                  location:
+                    lat: 37.7749
+                    lng: -122.4194
+                summary: SOS Alert Request
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SOS'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SOS'
+        required: true
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                  message:
+                    type: string
+                  alert_id:
+                    type: string
+                  actions_taken:
+                    type: array
+                    items:
+                      type: string
+              examples:
+                SOSAlertResponse:
+                  value:
+                    status: success
+                    message: SOS alert processed (simulation mode)
+                    alert_id: 123e4567-e89b-12d3-a456-426614174000
+                    actions_taken:
+                    - Emergency services would be contacted
+                    - Would notify 2 emergency contact(s)
+                    - Location would be shared
+                  summary: SOS Alert Response
+          description: ''
+  /health/:
+    get:
+      operationId: health_retrieve
+      description: Health check endpoint to verify API is running.
+      tags:
+      - health
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+components:
+  schemas:
+    ChatMessage:
+      type: object
+      description: Serializer for chat message requests.
+      properties:
+        message:
+          type: string
+          description: User's message to the AI assistant
+          maxLength: 2000
+        session_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: Optional session ID to continue an existing conversation
+      required:
+      - message
+    ChatResponse:
+      type: object
+      description: Serializer for chat response.
+      properties:
+        session_id:
+          type: string
+          format: uuid
+          description: Session ID for this conversation
+        message:
+          type: string
+          description: User's message
+        response:
+          type: string
+          description: AI assistant's response
+        timestamp:
+          type: string
+          format: date-time
+          description: Timestamp of the response
+      required:
+      - message
+      - response
+      - session_id
+      - timestamp
+    DiaryEntry:
+      type: object
+      description: |-
+        Serializer for DiaryEntry model.
+
+        Validates that ciphertext is not empty and is properly base64-encoded.
+        The user field is automatically set from the request context.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+          description: Unique identifier for the diary entry
+        ciphertext:
+          type: string
+          description: Base64-encoded encrypted diary content
+        metadata:
+          description: Non-sensitive metadata about the entry
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          description: Timestamp when the entry was created
+      required:
+      - ciphertext
+      - created_at
+      - id
+    Login:
+      type: object
+      description: |-
+        Serializer for user login.
+
+        Validates credentials and returns user object if valid.
+      properties:
+        email:
+          type: string
+          format: email
+          description: User's email address
+        password:
+          type: string
+          writeOnly: true
+          description: User's password
+      required:
+      - email
+      - password
+    PaginatedDiaryEntryList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/DiaryEntry'
+    PaginatedReportList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Report'
+    PaginatedResourceList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Resource'
+    PaginatedSafetyPlanList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/SafetyPlan'
+    PatchedDiaryEntry:
+      type: object
+      description: |-
+        Serializer for DiaryEntry model.
+
+        Validates that ciphertext is not empty and is properly base64-encoded.
+        The user field is automatically set from the request context.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+          description: Unique identifier for the diary entry
+        ciphertext:
+          type: string
+          description: Base64-encoded encrypted diary content
+        metadata:
+          description: Non-sensitive metadata about the entry
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          description: Timestamp when the entry was created
+    PatchedReport:
+      type: object
+      description: |-
+        Serializer for Report model.
+
+        Handles validation of required fields (title, description),
+        optional fields (location, attachments), and file uploads.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        user:
+          type: string
+          format: uuid
+          description: Unique identifier for the user
+          readOnly: true
+        title:
+          type: string
+          description: Title of the report
+          maxLength: 255
+        description:
+          type: string
+          description: Detailed description of the incident
+        attachments:
+          readOnly: true
+          description: List of file paths for uploaded attachments
+        location:
+          type: string
+          nullable: true
+          description: Optional location information
+          maxLength: 255
+        timestamp:
+          type: string
+          format: date-time
+          readOnly: true
+        tags:
+          description: List of tags for categorizing the report
+        reviewed_by:
+          type: string
+          format: uuid
+          description: Unique identifier for the user
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        files:
+          type: array
+          items:
+            type: string
+            format: uri
+          writeOnly: true
+          description: List of files to attach to the report (max 10MB each)
+    PatchedResource:
+      type: object
+      description: |-
+        Serializer for Resource model.
+
+        Handles validation of required fields, lat/lng ranges, and phone format.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          description: Name of the resource or organization
+          maxLength: 255
+        category:
+          type: string
+          description: Category of the resource (e.g., shelter, counseling, legal)
+          maxLength: 100
+        address:
+          type: string
+          description: Physical address of the resource
+        lat:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          nullable: true
+          description: Latitude coordinate for geolocation
+        lng:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          nullable: true
+          description: Longitude coordinate for geolocation
+        phone:
+          type: string
+          description: Contact phone number
+          maxLength: 20
+        website:
+          type: string
+          format: uri
+          description: Website URL
+          maxLength: 200
+        languages:
+          description: List of languages supported by the resource
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        distance:
+          type: number
+          format: double
+          readOnly: true
+    PatchedSafetyPlan:
+      type: object
+      description: |-
+        Serializer for SafetyPlan model.
+
+        Validates the JSON structure of safety plans to ensure required fields are present.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        json_content:
+          description: Safety plan content stored as JSON
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+    Report:
+      type: object
+      description: |-
+        Serializer for Report model.
+
+        Handles validation of required fields (title, description),
+        optional fields (location, attachments), and file uploads.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        user:
+          type: string
+          format: uuid
+          description: Unique identifier for the user
+          readOnly: true
+        title:
+          type: string
+          description: Title of the report
+          maxLength: 255
+        description:
+          type: string
+          description: Detailed description of the incident
+        attachments:
+          readOnly: true
+          description: List of file paths for uploaded attachments
+        location:
+          type: string
+          nullable: true
+          description: Optional location information
+          maxLength: 255
+        timestamp:
+          type: string
+          format: date-time
+          readOnly: true
+        tags:
+          description: List of tags for categorizing the report
+        reviewed_by:
+          type: string
+          format: uuid
+          description: Unique identifier for the user
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        files:
+          type: array
+          items:
+            type: string
+            format: uri
+          writeOnly: true
+          description: List of files to attach to the report (max 10MB each)
+      required:
+      - attachments
+      - created_at
+      - description
+      - id
+      - reviewed_by
+      - timestamp
+      - title
+      - user
+    Resource:
+      type: object
+      description: |-
+        Serializer for Resource model.
+
+        Handles validation of required fields, lat/lng ranges, and phone format.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          description: Name of the resource or organization
+          maxLength: 255
+        category:
+          type: string
+          description: Category of the resource (e.g., shelter, counseling, legal)
+          maxLength: 100
+        address:
+          type: string
+          description: Physical address of the resource
+        lat:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          nullable: true
+          description: Latitude coordinate for geolocation
+        lng:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          nullable: true
+          description: Longitude coordinate for geolocation
+        phone:
+          type: string
+          description: Contact phone number
+          maxLength: 20
+        website:
+          type: string
+          format: uri
+          description: Website URL
+          maxLength: 200
+        languages:
+          description: List of languages supported by the resource
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        distance:
+          type: number
+          format: double
+          readOnly: true
+      required:
+      - address
+      - category
+      - created_at
+      - distance
+      - id
+      - name
+      - phone
+    SOS:
+      type: object
+      description: |-
+        Serializer for SOS alert requests.
+
+        Validates contact preferences structure and location format.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        contact_preferences:
+          description: JSON object containing contact preferences (call_emergency,
+            notify_contacts, share_location)
+        location:
+          description: JSON object containing location data (lat, lng)
+        timestamp:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - contact_preferences
+      - id
+      - location
+      - timestamp
+    SafetyPlan:
+      type: object
+      description: |-
+        Serializer for SafetyPlan model.
+
+        Validates the JSON structure of safety plans to ensure required fields are present.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        json_content:
+          description: Safety plan content stored as JSON
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - json_content
+      - updated_at
+    Signup:
+      type: object
+      description: |-
+        Serializer for user registration.
+
+        Validates email format and password strength, then creates a new user
+        with hashed password.
+      properties:
+        email:
+          type: string
+          format: email
+          description: Valid email address for authentication
+          maxLength: 254
+        password:
+          type: string
+          writeOnly: true
+          description: Password must be at least 8 characters long
+      required:
+      - email
+      - password
+    TokenRefresh:
+      type: object
+      properties:
+        access:
+          type: string
+          readOnly: true
+        refresh:
+          type: string
+          writeOnly: true
+      required:
+      - access
+      - refresh
+  securitySchemes:
+    jwtAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

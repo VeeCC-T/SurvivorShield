@@ -1,0 +1,39 @@
+[flake8]
+max-line-length = 127
+max-complexity = 10
+exclude =
+    .git,
+    __pycache__,
+    */migrations/*,
+    */settings.py,
+    */test_settings.py,
+    venv,
+    env,
+    .venv,
+    htmlcov,
+    .pytest_cache,
+    .hypothesis,
+    *.egg-info,
+    build,
+    dist
+
+# Error codes to ignore
+ignore =
+    # E203: whitespace before ':' (conflicts with black)
+    E203,
+    # W503: line break before binary operator (conflicts with black)
+    W503,
+    # E501: line too long (handled by black)
+    E501
+
+# Select specific error codes to check
+select = E,W,F,C
+
+# Show source code for each error
+show-source = True
+
+# Show statistics
+statistics = True
+
+# Count errors
+count = True

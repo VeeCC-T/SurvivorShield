@@ -1,0 +1,35 @@
+[run]
+source = .
+omit =
+    */migrations/*
+    */tests/*
+    */test_*.py
+    */__pycache__/*
+    manage.py
+    */settings.py
+    */test_settings.py
+    */wsgi.py
+    */asgi.py
+    */apps.py
+    */__init__.py
+    */conftest.py
+branch = True
+
+[report]
+precision = 2
+show_missing = True
+skip_covered = False
+fail_under = 70.0
+exclude_lines =
+    pragma: no cover
+    def __repr__
+    def __str__
+    raise AssertionError
+    raise NotImplementedError
+    if __name__ == .__main__.:
+    if TYPE_CHECKING:
+    class .*\bProtocol\):
+    @(abc\.)?abstractmethod
+
+[html]
+directory = htmlcov

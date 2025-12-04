@@ -1,0 +1,803 @@
+{
+  "info": {
+    "name": "SurvivorShield API",
+    "description": "Secure REST API backend for survivor support application. Import this collection and set base_url variable to get started.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "1.0.0"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000",
+      "type": "string"
+    },
+    {
+      "key": "access_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "refresh_token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Authentication",
+      "description": "User registration, login, and token management",
+      "item": [
+        {
+          "name": "Signup",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/auth/signup/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "signup"
+              ]
+            },
+            "description": "Register a new user account. Returns JWT tokens.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"user@example.com\",\n  \"password\": \"password123\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/auth/login/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Authenticate with email and password. Returns JWT tokens.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"user@example.com\",\n  \"password\": \"password123\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Refresh Token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/auth/token/refresh/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "token",
+                "refresh"
+              ]
+            },
+            "description": "Get a new access token using refresh token.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh\": \"{{refresh_token}}\"\n}"
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "2. Reports",
+      "description": "Anonymous and authenticated incident reporting",
+      "item": [
+        {
+          "name": "Create Report (Anonymous)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/reports/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "reports"
+              ]
+            },
+            "description": "Submit an anonymous report. No authentication required.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Incident Report\",\n  \"description\": \"Description of the incident\",\n  \"location\": \"City, State\",\n  \"tags\": [\n    \"tag1\",\n    \"tag2\"\n  ]\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Report (Authenticated)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/reports/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "reports"
+              ]
+            },
+            "description": "Submit a report as an authenticated user.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Incident Report\",\n  \"description\": \"Description of the incident\",\n  \"location\": \"City, State\",\n  \"tags\": [\n    \"tag1\",\n    \"tag2\"\n  ]\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List Reports (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/reports/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "reports"
+              ]
+            },
+            "description": "List all reports. Admin only.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Report (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/reports/{{report_id}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "reports",
+                "{{report_id}}"
+              ]
+            },
+            "description": "Retrieve a specific report. Admin only.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "3. Resources",
+      "description": "Support resources with geolocation",
+      "item": [
+        {
+          "name": "List All Resources",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/resources/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "resources"
+              ]
+            },
+            "description": "Get all resources. Public endpoint."
+          },
+          "response": []
+        },
+        {
+          "name": "List Resources by Location",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/resources/?lat=37.7749&lng=-122.4194&radius=50",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "resources",
+                "?lat=37.7749&lng=-122.4194&radius=50"
+              ]
+            },
+            "description": "Get resources near a location, ordered by distance."
+          },
+          "response": []
+        },
+        {
+          "name": "List Resources by Category",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/resources/?category=shelter",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "resources",
+                "?category=shelter"
+              ]
+            },
+            "description": "Filter resources by category."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Resource",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/resources/{{resource_id}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "resources",
+                "{{resource_id}}"
+              ]
+            },
+            "description": "Get a specific resource. Public endpoint."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Resource (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/resources/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "resources"
+              ]
+            },
+            "description": "Create a new resource. Admin only.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Support Center\",\n  \"category\": \"counseling\",\n  \"address\": \"123 Main St, City, State 12345\",\n  \"lat\": 37.7749,\n  \"lng\": -122.4194,\n  \"phone\": \"+1-555-0123\",\n  \"website\": \"https://example.com\",\n  \"languages\": [\n    \"English\",\n    \"Spanish\"\n  ]\n}"
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "4. Diary",
+      "description": "Encrypted diary entries",
+      "item": [
+        {
+          "name": "Create Diary Entry",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/diary/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "diary"
+              ]
+            },
+            "description": "Store an encrypted diary entry. Requires authentication.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ciphertext\": \"base64_encoded_encrypted_content_here\",\n  \"metadata\": {\n    \"mood\": \"calm\",\n    \"tags\": [\n      \"reflection\"\n    ]\n  }\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List Diary Entries",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/diary/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "diary"
+              ]
+            },
+            "description": "Get all diary entries for authenticated user.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Diary Entry",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/diary/{{diary_id}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "diary",
+                "{{diary_id}}"
+              ]
+            },
+            "description": "Retrieve a specific diary entry.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Diary Entry",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/diary/{{diary_id}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "diary",
+                "{{diary_id}}"
+              ]
+            },
+            "description": "Delete a diary entry.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "5. AI Chat",
+      "description": "AI-powered support chat",
+      "item": [
+        {
+          "name": "Send Chat Message (New Session)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/ai/chat/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "ai",
+                "chat"
+              ]
+            },
+            "description": "Start a new chat session. Works for anonymous and authenticated users.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"I need help coping with stress\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Send Chat Message (Existing Session)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/ai/chat/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "ai",
+                "chat"
+              ]
+            },
+            "description": "Continue an existing chat session.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Can you tell me more about coping strategies?\",\n  \"session_id\": \"{{chat_session_id}}\"\n}"
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "6. Safety Plan",
+      "description": "Personal safety plans",
+      "item": [
+        {
+          "name": "Create Safety Plan",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/safetyplan/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "safetyplan"
+              ]
+            },
+            "description": "Create a personalized safety plan.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"json_content\": {\n    \"emergency_contacts\": [\n      {\n        \"name\": \"Jane Doe\",\n        \"phone\": \"+1-555-0123\",\n        \"relationship\": \"Friend\"\n      }\n    ],\n    \"safe_places\": [\n      \"Local library\",\n      \"Community center\"\n    ],\n    \"warning_signs\": [\n      \"Feeling isolated\",\n      \"Increased anxiety\"\n    ],\n    \"coping_strategies\": [\n      \"Deep breathing\",\n      \"Call a friend\"\n    ],\n    \"reasons_to_live\": [\n      \"My family\",\n      \"My goals\"\n    ]\n  }\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List Safety Plans",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/safetyplan/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "safetyplan"
+              ]
+            },
+            "description": "Get all safety plans for authenticated user.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Safety Plan",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/safetyplan/{{safetyplan_id}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "safetyplan",
+                "{{safetyplan_id}}"
+              ]
+            },
+            "description": "Retrieve a specific safety plan.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Safety Plan",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/safetyplan/{{safetyplan_id}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "safetyplan",
+                "{{safetyplan_id}}"
+              ]
+            },
+            "description": "Update a safety plan.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"json_content\": {\n    \"emergency_contacts\": [\n      {\n        \"name\": \"Jane Doe\",\n        \"phone\": \"+1-555-0123\",\n        \"relationship\": \"Friend\"\n      }\n    ],\n    \"safe_places\": [\n      \"Local library\"\n    ],\n    \"warning_signs\": [\n      \"Feeling isolated\"\n    ],\n    \"coping_strategies\": [\n      \"Deep breathing\"\n    ],\n    \"reasons_to_live\": [\n      \"My family\"\n    ]\n  }\n}"
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "7. SOS",
+      "description": "Emergency alert system",
+      "item": [
+        {
+          "name": "Trigger SOS Alert",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sos/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sos"
+              ]
+            },
+            "description": "Trigger an emergency alert. Works for anonymous and authenticated users.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contact_preferences\": {\n    \"call_emergency\": true,\n    \"notify_contacts\": [\n      \"contact_id_1\"\n    ],\n    \"share_location\": true\n  },\n  \"location\": {\n    \"lat\": 37.7749,\n    \"lng\": -122.4194\n  }\n}"
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
